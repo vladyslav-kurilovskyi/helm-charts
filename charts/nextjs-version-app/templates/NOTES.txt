@@ -1,0 +1,19 @@
+{{- if .Values.ingress.enabled }}
+{{- if .Values.ingress.host }}
+The app is available at http://{{ .Values.ingress.host }}{{ .Values.ingress.path }}
+
+  curl http://{{ .Values.ingress.host }}{{ trimSuffix "/" .Values.ingress.path }}/api/version
+{{- else }}
+The Ingress matches all hosts on path {{ .Values.ingress.path }}. Use any address of the ingress controller:
+
+  curl http://<ingress-address>{{ trimSuffix "/" .Values.ingress.path }}/api/version
+{{- end }}
+{{- else }}
+Forward a local port to the Service:
+
+  kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "nextjs-version-app.fullname" . }} 8080:{{ .Values.service.port }}
+
+Then query the app:
+
+  curl http://127.0.0.1:8080/api/version
+{{- end }}

@@ -1,0 +1,63 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/vladyslav-kurilovskyi/nextjs-version-app
+  pullPolicy: IfNotPresent
+  # Empty means the chart appVersion.
+  tag: ""
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  # The app never calls the Kubernetes API.
+  automount: false
+  annotations: {}
+  name: ""
+
+podSecurityContext:
+  runAsNonRoot: true
+  # The image user "node" is not numeric, so kubelet needs the uid to verify runAsNonRoot.
+  runAsUser: 1000
+  runAsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  # Empty means the cluster default class.
+  className: ""
+  # Empty matches all hosts.
+  host: ""
+  path: /
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi
+
+livenessProbe:
+  httpGet:
+    path: /api/healthz
+    port: http
+  # Gives a cold start time to answer before restarts begin.
+  initialDelaySeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /api/healthz
+    port: http
