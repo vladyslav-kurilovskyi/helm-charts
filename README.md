@@ -1,11 +1,8 @@
 # helm-charts
 
-Helm chart for [nextjs-version-app](https://github.com/vladyslav-kurilovskyi/nextjs-version-app).
-The chart passes its own name and version to the container as `HELM_CHART_NAME` and
-`HELM_CHART_VERSION`, so `/api/version` reports which chart release is running.
-
-The [infra](https://github.com/vladyslav-kurilovskyi/infra) repo deploys version `0.0.1` of this
-chart to the `dev` namespace with Terraform.
+Helm chart for the nextjs-version-app image. The chart passes its own name and version to the
+container as `HELM_CHART_NAME` and `HELM_CHART_VERSION`, so `/api/version` reports which chart
+release is running.
 
 ## Install
 
@@ -44,3 +41,10 @@ Push a tag `nextjs-version-app-X.Y.Z` where `X.Y.Z` equals `version` in `Chart.y
 workflow packages the chart and pushes it to `oci://ghcr.io/vladyslav-kurilovskyi/charts`. It
 fails on a tag that does not match the chart version and never overwrites a published version,
 so every change needs a new chart version.
+
+## Related repos
+
+- [nextjs-version-app](https://github.com/vladyslav-kurilovskyi/nextjs-version-app): the app and
+  its container image.
+- [infra](https://github.com/vladyslav-kurilovskyi/infra): Terraform that deploys version `0.0.1`
+  of this chart to namespace `dev` on a local k3s cluster.
