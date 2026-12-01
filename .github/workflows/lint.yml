@@ -1,0 +1,28 @@
+name: lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: azure/setup-helm@v5.1.0
+        with:
+          version: v3.22.1
+
+      - name: Lint
+        run: helm lint charts/nextjs-version-app
+
+      - name: Render with default values
+        run: helm template web charts/nextjs-version-app > /dev/null
+
+      - name: Render with ingress enabled
+        run: helm template web charts/nextjs-version-app --set ingress.enabled=true --set ingress.host=example.local > /dev/null
