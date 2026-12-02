@@ -35,16 +35,31 @@ helm lint charts/nextjs-version-app
 helm template web charts/nextjs-version-app
 ```
 
-## Releases
+## Release flow
 
-Push a tag `nextjs-version-app-X.Y.Z` where `X.Y.Z` equals `version` in `Chart.yaml`. The release
-workflow packages the chart and pushes it to `oci://ghcr.io/vladyslav-kurilovskyi/charts`. It
-fails on a tag that does not match the chart version and never overwrites a published version,
-so every change needs a new chart version.
+The `release` workflow runs on two triggers:
+
+- an `app-released` event from
+  [nextjs-version-app](https://github.com/vladyslav-kurilovskyi/nextjs-version-app) with a new app
+  version, which it writes to `appVersion`;
+- a push to `main` that changes `charts/**`, which keeps `appVersion` as is.
+
+In both cases it bumps the patch `version` in `Chart.yaml`, commits as `github-actions[bot]`
+(`chore(release): nextjs-version-app X.Y.Z [skip ci]`), pushes the chart to
+`oci://ghcr.io/vladyslav-kurilovskyi/charts`, tags the commit `nextjs-version-app-X.Y.Z`, and sends a
+`chart-released` event to [infra](https://github.com/vladyslav-kurilovskyi/infra), where Argo CD
+deploys it to namespace `dev`.
+
+Do not edit `version` by hand. A version that is not tagged yet was left by a failed run; the next
+run releases it instead of bumping again. A published version is never pushed twice.
+
+The event to `infra` needs the repository secret `GITOPS_TOKEN`: a fine-grained token with
+`Contents: Read and write` on `helm-charts` and `infra`. Everything else uses the built-in
+`GITHUB_TOKEN`.
 
 ## Related repos
 
 - [nextjs-version-app](https://github.com/vladyslav-kurilovskyi/nextjs-version-app): the app and
   its container image.
-- [infra](https://github.com/vladyslav-kurilovskyi/infra): Terraform that deploys version `0.0.1`
-  of this chart to namespace `dev` on a local k3s cluster.
+- [infra](https://github.com/vladyslav-kurilovskyi/infra): Argo CD bootstrap and the manifest that
+  pins the version of this chart running in namespace `dev`.
