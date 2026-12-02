@@ -2,7 +2,7 @@ apiVersion: v2
 name: nextjs-version-app
 description: Runs the Next.js version app and passes it the chart name and version as environment variables.
 type: application
-version: 0.0.3
+version: 0.0.4
 appVersion: "0.1.2"
 sources:
   - https://github.com/vladyslav-kurilovskyi/helm-charts
