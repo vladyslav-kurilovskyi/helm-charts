@@ -3,6 +3,10 @@ name: release
 on:
   repository_dispatch:
     types: [app-released]
+  push:
+    branches: [main]
+    paths:
+      - "charts/**"
 
 permissions:
   contents: read
